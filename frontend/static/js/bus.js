@@ -387,4 +387,4 @@ function renderArrivals(doc, code) {
   document
     .getElementById("refresh-arrivals")
     .addEventListener("click", () => showArrivals(code));
-}
+}

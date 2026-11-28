@@ -445,4 +445,4 @@ async function showStation() {
   } else {
     box.appendChild(el("p", "empty-note", "Not an interchange station."));
   }
-}
+}
