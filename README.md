@@ -10,8 +10,8 @@ TransitIQ organises Singapore bus and train information. Structured reference da
 - MySQL Server 8.0 installed and running locally
 - MySQL Workbench or DBeaver (or another MySQL client)
 - MongoDB Community Server and MongoDB Compass 
-- The bus JSON datasets present in `datasets/bus/json/`
-- The train CSV datasets present in `datasets/train/csv/`
+- The bus JSON datasets present in `datasets/mysql/bus/`
+- The train CSV datasets present in `datasets/mysql/train/csv/`
 
 ---
 
@@ -92,30 +92,35 @@ The database should contain these seven tables:
 - `StationLine`
 - `StationConnection`
 
-`StationConnection` is created empty by `train_schema.sql`. It stores a copy of the station-to-station connections defined by the view `v_name_graph`, so route lookups are fast. It is filled in section 5.5, after the train data has been imported.
+`StationConnection` is created empty by `train_schema.sql`. It stores a copy of the station-to-station connections defined by the view `v_name_graph`, so route lookups are fast. It is filled in section 4.5, after the train data has been imported.
 
 ### 4.2 Verify the bus and train dataset files
 
 Ensure that the following bus and train datasets are available:
 
 ```
-datasets/bus/json
+datasets/mysql/bus/
 ├── BusRoutes.json
-└── BusServices.json
+├── BusServices.json
 └── BusStops.json
 
-datasets/train/csv/
+datasets/mysql/train/csv/
 ├── train_stations.csv
 └── train_lines.csv
 
-datasets/train/excel/
-├── Train Station Codes and Chinese Names.xlsx
+datasets/mysql/train/excel/
+├── Train Station Codes and Chinese Names.xls
 └── Train Line Codes.xlsx
+
+datasets/mongodb/sample_data/
+├── BusArrival.zip
+├── StationCrowdDensity.json
+└── TrainServiceAlert.json
 ```
 
 CSV files must be saved as **CSV UTF-8 (Comma delimited)** so that special characters and Chinese station names load correctly.
 
-`bus_import.py` reads the bus JSON datasets saved in `datasets/bus/json/`. Keep the exact filenames shown above.
+`bus_import.py` reads the bus JSON datasets saved in `datasets/mysql/bus/`. Keep the exact filenames shown above.
 
 ### 4.3 Check the MySQL connection settings in the import scripts
 
@@ -144,7 +149,7 @@ python database/scripts/train_import.py
 Enter your MySQL password when prompted each time. The bus and train scripts populate separate tables and can be run in either order.
 
 ### Bus Import Process
-Ensure the three JSON files are available in `datasets/bus/json/`.
+Ensure the three JSON files are available in `datasets/mysql/bus/`.
 
 From the project root, run:
 
@@ -286,7 +291,7 @@ Run the one-time importer from the project root.
 python database/scripts/train_sample_import.py
 ```
 
-The importer reads two bundled files from `database/nosql/sample_data/` and prints the following counts.
+The importer reads two bundled files from `datasets/mongodb/sample_data/` and prints the following counts.
 
 | Sample file | MongoDB collection | Sample documents |
 |---|---|---:|
@@ -301,7 +306,7 @@ In MongoDB Compass, open the database named by `MONGO_DB` and check the **Docume
 
 ### 5.5 Load the bus arrival sample data
 
-Bus arrival monitoring uses the sample data in `database/nosql/sample_data/BusArrival.zip`. It holds 3,417 snapshots of every service at 10 bus stops, taken about every 15 minutes from 31 Oct to 8 Nov 2026 (with a few gaps).
+Bus arrival monitoring uses the sample data in `datasets/mongodb/sample_data/BusArrival.zip`. It holds 3,417 snapshots of every service at 10 bus stops, taken about every 15 minutes from 31 Oct to 8 Nov 2026 (with a few gaps).
 
 From the project root, run:
 
@@ -374,7 +379,7 @@ The server starts at `http://localhost:5000`. Leave the terminal open while you 
 | `View ... doesn't exist` | Run `train_view.sql` (section 4.5) |
 | `Can't connect to MySQL server` | Start the MySQL service and check the `host` and `port` values |
 | `Access denied` | Check the MySQL username, password and permissions |
-| `FileNotFoundError` | Check bus JSON files in `datasets/bus/json/` and train CSV files in `datasets/train/csv/`. |
+| `FileNotFoundError` | Check bus JSON files in `datasets/mysql/bus/` and train CSV files in `datasets/mysql/train/csv/`. |
 | Garbled Chinese text | Re-export the train CSVs as UTF-8 |
 | Bus records skipped | Check the reported missing fields, invalid values or foreign-key references |
 | Different database row counts | Review skipped records, duplicate keys and the saved dataset record counts. |
