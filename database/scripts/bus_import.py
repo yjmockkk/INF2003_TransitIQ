@@ -7,7 +7,7 @@ import mysql.connector
 
 # Locate local bus JSON sample datasets
 BASE_DIR = Path(__file__).resolve().parents[2]
-DATASET_DIR = BASE_DIR / "datasets" / "bus" / "json"
+DATASET_DIR = BASE_DIR / "datasets" / "mysql" / "bus"
 
 
 # Retrieve datasets from local sample files
