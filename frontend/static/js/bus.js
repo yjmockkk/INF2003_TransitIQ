@@ -253,8 +253,6 @@ async function showArrivals(code) {
   const version = ++arrivalRequestVersion;
   const box = document.getElementById("arrival-visual");
 
-  code = (code || "").trim();
-
   if (!code) {
     box.innerHTML = '<p class="arr-msg">Enter a bus stop code.</p>';
     return;
@@ -268,9 +266,7 @@ async function showArrivals(code) {
 
     if (version !== arrivalRequestVersion) return;
 
-    if (!res.ok) throw new Error(body?.error || res.status);
-
-    if (!body?.data) throw new Error("No arrival snapshot was returned.");
+    if (!res.ok) throw new Error(body.error || res.status);
 
     renderArrivals(body.data, code);
   } catch (error) {
@@ -287,7 +283,16 @@ function arrivalChip(bus, ageMin) {
   if (!bus || bus.minutes_away == null) return "";
 
   const mins = Math.round(bus.minutes_away - ageMin);
-  const time = mins > 180 ? "—" : mins <= 0 ? "Arr" : mins + " min";
+
+  // Same wording as the LTA bus stop displays.
+  let time;
+  if (mins > 180) {
+    time = "—";
+  } else if (mins <= 0) {
+    time = "Arr";
+  } else {
+    time = mins + " min";
+  }
 
   const load = LOAD_INFO[bus.load] || { cls: "ld-na", label: bus.load || "" };
   const type = TYPE_LABEL[bus.bus_type] || "";
@@ -336,11 +341,13 @@ function renderArrivals(doc, code) {
 
   const name = doc.bus_stop_name ? " – " + doc.bus_stop_name : "";
 
-  const services = (doc.services || []).slice().sort(
-    (a, b) =>
-      parseInt(a.service_no) - parseInt(b.service_no) ||
-      String(a.service_no).localeCompare(String(b.service_no))
-  );
+  // Sort by service number, e.g. 3, 10, 10e, 39.
+  const services = doc.services.slice();
+  services.sort((a, b) => {
+    const diff = parseInt(a.service_no) - parseInt(b.service_no);
+    if (diff !== 0) return diff;
+    return a.service_no.localeCompare(b.service_no);
+  });
 
   let html = `
     <div class="arr-head">
@@ -380,4 +387,4 @@ function renderArrivals(doc, code) {
   document
     .getElementById("refresh-arrivals")
     .addEventListener("click", () => showArrivals(code));
-}
+}

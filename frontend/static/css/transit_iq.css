@@ -1,7 +1,5 @@
-/* transit_iq.css
-   Styles for the two new results blocks on the Train tab.
-   The pie chart reuses .pie-wrap / .pie / .pie-legend from main_style.css.
-   Load this file after main_style.css. */
+/* Extra styles for the Train tab results (neighbours, line sizes, route map).
+   Loaded after main_style.css. */
 
 #neighbour-visual,
 #line-visual {
@@ -108,4 +106,4 @@
 .track-code {
   font-size: 0.78rem;
   color: #777;
-}
+}

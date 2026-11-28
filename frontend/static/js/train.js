@@ -16,6 +16,11 @@ function stationBody() {
 }
 
 // ---------- ROUTE VISUALISATION ----------
+// type is "route" (fewest transfers) or "shortest-route" (fewest stops).
+function routeUrl(type) {
+  return "/api/train/analytics/" + type + "?from=" + v("r_from") + "&to=" + v("r_to");
+}
+
 async function showRoute(url) {
   const visualVersion = ++routeRequestVersion;
   const box = document.getElementById("route-visual");
@@ -238,7 +243,7 @@ function renderRoute(json) {
   });
 }
 
-// ---------- STATION NEIGHBOURS TABLE (new) ----------
+// ---------- STATION NEIGHBOURS TABLE ----------
 async function showNeighbours() {
   const visualVersion = ++neighbourRequestVersion;
   const box = document.getElementById("neighbour-visual");
@@ -294,7 +299,7 @@ async function showNeighbours() {
   box.appendChild(wrap);
 }
 
-// ---------- LINE SIZES PIE CHART (new) ----------
+// ---------- LINE SIZES PIE CHART ----------
 const LRT_SHADES = ["#748477", "#98a59b", "#566358"];
 
 const PIE_COLOURS = {
@@ -440,4 +445,4 @@ async function showStation() {
   } else {
     box.appendChild(el("p", "empty-note", "Not an interchange station."));
   }
-}
+}

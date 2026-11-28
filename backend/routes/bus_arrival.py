@@ -4,7 +4,7 @@ from pathlib import Path
 
 from bson import ObjectId
 from dotenv import load_dotenv
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
@@ -25,7 +25,6 @@ SGT = timezone(timedelta(hours=8))
 
 @bp.errorhandler(PyMongoError)
 def handle_mongo_error(error):
-    from flask import current_app
     current_app.logger.exception("MongoDB query failed")
     return jsonify({"error": "MongoDB query failed"}), 500
 
