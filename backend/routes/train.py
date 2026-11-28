@@ -143,22 +143,6 @@ def get_station(code):
     except Error as error:
         return db_error(error)
 
-# List all train lines with their station counts.
-@bp.get("/lines")
-def list_lines():
-    sql = """
-        SELECT l.line_code, l.line_name_english, l.line_name_chinese,
-               COUNT(sl.station_code) AS station_count
-        FROM TrainLine l
-        LEFT JOIN StationLine sl ON sl.line_code = l.line_code
-        GROUP BY l.line_code, l.line_name_english, l.line_name_chinese
-        ORDER BY station_count DESC, l.line_code
-    """
-    try:
-        return ok(db.query(sql))
-    except Error as error:
-        return db_error(error)
-
 # Get a train line by its code, including the number of stations it has.
 @bp.get("/lines/<code>")
 def get_line(code):
