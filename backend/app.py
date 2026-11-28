@@ -32,8 +32,8 @@ def health():
 
 
 @app.get("/")
-def api_tester():
-    return render_template("api_tester.html")
+def transit_iq():
+    return render_template("transit_iq.html")
 
 @app.get("/crowd-dashboard")
 def crowd_dashboard():

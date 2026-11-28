@@ -1,0 +1,49 @@
+/* transit_iq.css
+   Styles for the two new results blocks on the Train tab.
+   The pie chart reuses .pie-wrap / .pie / .pie-legend from main_style.css.
+   Load this file after main_style.css. */
+
+#neighbour-visual,
+#line-visual {
+  margin-top: 1rem;
+}
+
+#neighbour-visual:empty,
+#line-visual:empty {
+  display: none;
+}
+
+#neighbour-visual .response-table {
+  overflow-x: auto;
+}
+
+/* Centre the second row of cards */
+.tester-grid > .center-row {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.center-row > .tester-card {
+  flex: 0 0 calc((100% - 2rem) / 3);
+  min-width: 260px;
+  max-width: 100%;
+}
+
+.field-help {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.8rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #444;
+  background: #f4f4f1;
+  border-left: 3px solid #999;
+  border-radius: 4px;
+}
+
+.field-help ol {
+  margin: 0.35rem 0 0.5rem;
+  padding-left: 1.25rem;
+}
