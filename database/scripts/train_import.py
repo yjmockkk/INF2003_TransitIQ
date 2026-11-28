@@ -8,7 +8,7 @@ import mysql.connector
 
 # Locate the dataset folder
 project_folder = Path(__file__).resolve().parents[2]
-dataset_folder = project_folder / "datasets" / "mysql"
+dataset_folder = project_folder / "datasets" / "mysql" / "train"
 
 
 # Station-code prefix -> line_code (matches LTA line codes where one exists)
