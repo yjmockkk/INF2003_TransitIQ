@@ -400,7 +400,7 @@ The server starts at `http://localhost:5000`. Leave the terminal open while you 
 | `ModuleNotFoundError` when starting the server | Run `python -m pip install -r requirements.txt` so pip uses the same Python |
 | `Authentication plugin 'auth_gssapi_client' is not supported` | Another server (usually MariaDB) is answering on your port, or the password is wrong. Check `.env` and set `DB_PORT` to the MySQL 8.0 port from `SELECT @@port` |
 | `Can't connect to MySQL server` when starting the API | Start the MySQL service and check `DB_HOST` and `DB_PORT` in `.env` |
-| `/api/health` fails | Check every value in `.env` and that `DB_NAME` is `Transitiq` |
+| The glance cards show `n/a` | Check every value in `.env` and that `DB_NAME` is `Transitiq` |
 | Test page at `/` is blank | Check that `frontend/templates/transit_iq.html` exists |
 | Port 5000 already in use | Stop the other program, or change `port=5000` in `app.py` |
 
