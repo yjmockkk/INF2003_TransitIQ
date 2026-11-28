@@ -175,6 +175,10 @@ function renderRoute(json) {
 
     const card = el("div", "leg-card");
     card.dataset.line = leg.line;
+    card.style.setProperty(
+      "--leg-colour",
+      LINE_COLOURS[leg.line] || "var(--lrt, #748477)"
+    );
 
     const head = el("div", "leg-head");
 
@@ -189,7 +193,6 @@ function renderRoute(json) {
     );
 
     card.appendChild(head);
-
     const middle = leg.stations.slice(1, -1);
 
     if (middle.length) {
@@ -199,19 +202,23 @@ function renderRoute(json) {
         el("summary", "", `Show ${middle.length} stops in between`)
       );
 
-      const list = el("ul");
+      // Draw the leg as a line: start station, every stop in between, end station.
+      const track = el("ol", "line-track");
 
-      middle.forEach((station) => {
-        list.appendChild(
-          el(
-            "li",
-            "",
-            `${station.station_name_english} (${station.station_codes})`
-          )
+      leg.stations.forEach((station, i) => {
+        const isEnd = i === 0 || i === leg.stations.length - 1;
+        const li = el("li", isEnd ? "track-stop track-end" : "track-stop");
+
+        li.append(
+          el("span", "track-dot"),
+          el("span", "track-name", station.station_name_english),
+          el("span", "track-code", station.station_codes)
         );
+
+        track.appendChild(li);
       });
 
-      details.appendChild(list);
+      details.appendChild(track);
       card.appendChild(details);
     }
 
@@ -293,10 +300,10 @@ const LRT_SHADES = ["#748477", "#98a59b", "#566358"];
 const PIE_COLOURS = {
   NSL: "var(--nsl)",
   EWL: "var(--ewl)",
-  CG:  "color-mix(in srgb, var(--ewl) 55%, white)",
+  CG: "color-mix(in srgb, var(--ewl) 55%, white)",
   NEL: "var(--nel)",
   CCL: "var(--ccl)",
-  CE:  "color-mix(in srgb, var(--ccl) 55%, white)",
+  CE: "color-mix(in srgb, var(--ccl) 55%, white)",
   DTL: "var(--dtl)",
   TEL: "var(--tel)"
 };

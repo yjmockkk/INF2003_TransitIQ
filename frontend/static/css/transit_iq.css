@@ -47,3 +47,65 @@
   margin: 0.35rem 0 0.5rem;
   padding-left: 1.25rem;
 }
+
+/* Line-style view of the stops in a leg */
+.line-track {
+  position: relative;
+  list-style: none;
+  margin: 0.75rem 0 0.25rem 0.5rem;
+  padding: 0;
+}
+
+/* The coloured line joining the dots */
+.line-track::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 16px;
+  bottom: 16px;
+  width: 6px;
+  margin-left: -3px;
+  border-radius: 3px;
+  background: var(--leg-colour, #748477);
+}
+
+.track-stop {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.4rem 0 0.4rem 28px;
+  font-size: 0.9rem;
+}
+
+/* Station dot: white ring in the line colour */
+.track-dot {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  border: 3px solid var(--leg-colour, #748477);
+  border-radius: 50%;
+  background: #fff;
+}
+
+/* First and last stations: larger, filled dot */
+.track-end .track-dot {
+  left: -2px;
+  width: 18px;
+  height: 18px;
+  background: var(--leg-colour, #748477);
+}
+
+.track-end .track-name {
+  font-weight: 600;
+}
+
+.track-code {
+  font-size: 0.78rem;
+  color: #777;
+}
