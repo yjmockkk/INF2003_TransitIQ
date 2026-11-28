@@ -5,7 +5,7 @@ from pymongo import ReplaceOne
 
 from mongo_db import connect_database
 
-SAMPLE_DIR = Path(__file__).resolve().parents[1] / "nosql" / "sample_data"
+SAMPLE_DIR = Path(__file__).resolve().parents[2] / "datasets" / "mongodb" / "sanedata"
 
 
 def main():
