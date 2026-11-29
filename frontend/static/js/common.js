@@ -1,6 +1,6 @@
 // common.js
 // Shared state, helpers and the shared "API response" panel.
-// Must be loaded first: train.js, bus.js and glance.js depend on it.
+// Must be loaded first: train.js, bus.js and dashboard.js depend on it.
 
 // Ignore shared results from older requests or previous tabs.
 let requestVersion = 0;
@@ -205,7 +205,7 @@ function showTable(data) {
 }
 
 // Shared pie chart: items = [{ name, count, colour }].
-// Used by the operator pie (glance.js) and the line-sizes pie (train.js).
+// Used by the operator pie (dashboard.js) and the line-sizes pie (train.js).
 function drawPie(pie, legend, items) {
   const sum = items.reduce((a, o) => a + o.count, 0);
 
