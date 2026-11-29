@@ -256,6 +256,13 @@ async function showArrivals(code) {
   const version = ++arrivalRequestVersion;
   const box = document.getElementById("arrival-visual");
 
+  // Clear the previous result first, like send() does for the other buttons.
+  requestVersion++;
+  document.getElementById("status").textContent = "";
+  document.getElementById("table").replaceChildren();
+  document.getElementById("out").textContent = "";
+  clearVisuals();
+
   if (!code) {
     box.innerHTML = '<p class="arr-msg">Enter a bus stop code.</p>';
     return;
