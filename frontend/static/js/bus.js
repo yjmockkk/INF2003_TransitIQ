@@ -3,6 +3,9 @@
 // Depends on common.js.
 
 function getBusRoute() {
+  const direction = document.getElementById("bus_direction");
+  if (!direction.reportValidity()) return;
+
   call(
     "/api/bus/services/" +
     v("bus_service") +
@@ -380,4 +383,54 @@ function renderArrivals(doc, code) {
   document
     .getElementById("refresh-arrivals")
     .addEventListener("click", () => showArrivals(code));
+}
+// ---------- BUS FIELD SUGGESTIONS ----------
+const busRecordOptions = {
+  service_direction: ["1", "2"],
+  route_direction: ["1", "2"],
+  service_operator: ["GAS", "SBST", "SMRT", "TTS"],
+  service_category: ["CITY_LINK", "EXPRESS", "FEEDER", "TRUNK"],
+};
+
+for (const [id, options] of Object.entries(busRecordOptions)) {
+  setupSuggestions(id, (prefix) => options.filter((option) => option.startsWith(prefix)));
+}
+
+async function fetchBusSuggestionRows(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { data } = await response.json();
+  return data;
+}
+
+function setupBusListSuggestions(id, path, key) {
+  let values;
+  setupSuggestions(id, async (prefix) => {
+    if (!values) {
+      const rows = await fetchBusSuggestionRows(path);
+      values = [...new Set(rows.map((row) => row[key]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    }
+    return values.filter((value) => value.toUpperCase().startsWith(prefix));
+  }, 150);
+}
+
+setupBusListSuggestions("arr_stop", "/api/bus-arrivals/stops", "bus_stop_code");
+setupBusListSuggestions("bus_service", "/api/bus/services", "service_no");
+
+for (const id of ["bus_q", "origin_code", "destination_code"]) {
+  setupSuggestions(id, async (query) => {
+    if (!query && id !== "bus_q") {
+      // Example stop codes from the bundled dataset.
+      return ["08057", "14009", "22009", "46009", "54009", "67009", "75009"];
+    }
+
+    const params = new URLSearchParams({ q: query, limit: "20" });
+    const rows = await fetchBusSuggestionRows(`/api/bus/stops?${params}`);
+
+    if (id === "bus_q") {
+      return [...new Set(rows.map((row) => row.description || row.bus_stop_code))];
+    }
+    return rows.map((row) => row.bus_stop_code);
+  }, 150);
 }

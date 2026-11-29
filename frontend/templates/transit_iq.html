@@ -128,14 +128,21 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="q">
-                Station name
-                <input id="q" placeholder="e.g. Bishan or 碧山" />
-              </label>
-              <label for="line">
-                Line code (optional)
-                <input id="line" placeholder="e.g. NSL" />
-              </label>
+              <div class="suggestion-field">
+                <label for="q">
+                  Station name
+                  <input id="q" placeholder="e.g. Bishan or 碧山" autocomplete="off" />
+                </label>
+                <div id="q-suggestions" class="code-suggestions" hidden></div>
+              </div>
+
+              <div class="suggestion-field">
+                <label for="line">
+                  Line code (optional)
+                  <input id="line" placeholder="e.g. NSL" autocomplete="off" />
+                </label>
+                <div id="line-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -157,10 +164,13 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="scode">
-                Station code
-                <input id="scode" value="NS17" />
-              </label>
+              <div class="suggestion-field">
+                <label for="scode">
+                  Station code
+                  <input id="scode" placeholder="e.g. NS17" autocomplete="off" />
+                </label>
+                <div id="scode-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -178,10 +188,13 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="n_code">
-                Station code
-                <input id="n_code" value="NS17" />
-              </label>
+              <div class="suggestion-field">
+                <label for="n_code">
+                  Station code
+                  <input id="n_code" placeholder="e.g. NS17" autocomplete="off" />
+                </label>
+                <div id="n_code-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -203,14 +216,20 @@
               </p>
 
               <div class="field-grid crud-fields">
-                <label for="r_from">
-                  From station code
-                  <input id="r_from" value="NS1" />
-                </label>
-                <label for="r_to">
-                  To station code
-                  <input id="r_to" value="NE17" />
-                </label>
+                <div class="suggestion-field">
+                  <label for="r_from">
+                    From station code
+                    <input id="r_from" placeholder="e.g. NS1" autocomplete="off" />
+                  </label>
+                  <div id="r_from-suggestions" class="code-suggestions" hidden></div>
+                </div>
+                <div class="suggestion-field">
+                  <label for="r_to">
+                    To station code
+                    <input id="r_to" placeholder="e.g. NE17" autocomplete="off" />
+                  </label>
+                  <div id="r_to-suggestions" class="code-suggestions" hidden></div>
+                </div>
               </div>
 
               <div class="card-actions row">
@@ -289,25 +308,28 @@
               assignment.
             </p>
 
-            <p><strong>Primary key:</strong> Station code</p>
+            <p class="primary-key-note"><strong>Primary key:</strong> Station code</p>
 
             <div class="field-grid crud-fields">
               <label for="c_code">
                 Station code
-                <input id="c_code" value="TEST1" />
+                <input id="c_code" placeholder="e.g. TEST1" />
               </label>
               <label for="c_en">
                 English name
-                <input id="c_en" value="Test Station" />
+                <input id="c_en" placeholder="e.g. Test Station" />
               </label>
               <label for="c_zh">
                 Chinese name
-                <input id="c_zh" value="测试站" />
+                <input id="c_zh" placeholder="e.g. 测试站" />
               </label>
-              <label for="c_line">
-                Line code
-                <input id="c_line" value="NSL" />
-              </label>
+              <div class="suggestion-field">
+                <label for="c_line">
+                  Line code
+                  <input id="c_line" placeholder="e.g. NSL" autocomplete="off" />
+                </label>
+                <div id="c_line-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -358,10 +380,13 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="arr_stop">
-                Stop code
-                <input id="arr_stop" placeholder="e.g. 46009" />
-              </label>
+              <div class="suggestion-field">
+                <label for="arr_stop">
+                  Stop code
+                  <input id="arr_stop" placeholder="e.g. 46009" autocomplete="off" />
+                </label>
+                <div id="arr_stop-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -383,10 +408,13 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="bus_q">
-                Search
-                <input id="bus_q" placeholder="Stop code, road or stop name" />
-              </label>
+              <div class="suggestion-field">
+                <label for="bus_q">
+                  Search
+                  <input id="bus_q" placeholder="Stop code, road or stop name" autocomplete="off" />
+                </label>
+                <div id="bus_q-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -424,13 +452,17 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="bus_service">
-                Service number
-                <input id="bus_service" placeholder="e.g. 27" />
-              </label>
+              <div class="suggestion-field">
+                <label for="bus_service">
+                  Service number
+                  <input id="bus_service" placeholder="e.g. 27" autocomplete="off" />
+                </label>
+                <div id="bus_service-suggestions" class="code-suggestions" hidden></div>
+              </div>
               <label for="bus_direction">
                 Direction
-                <select id="bus_direction">
+                <select id="bus_direction" required>
+                  <option value="" selected disabled>Choose a direction</option>
                   <option value="1">1</option>
                   <option value="2">2</option>
                 </select>
@@ -452,14 +484,20 @@
             </p>
 
             <div class="field-grid crud-fields">
-              <label for="origin_code">
-                Origin stop code
-                <input id="origin_code" placeholder="e.g. 01012" />
-              </label>
-              <label for="destination_code">
-                Destination stop code
-                <input id="destination_code" placeholder="e.g. 01023" />
-              </label>
+              <div class="suggestion-field">
+                <label for="origin_code">
+                  Origin stop code
+                  <input id="origin_code" placeholder="e.g. 46009" autocomplete="off" />
+                </label>
+                <div id="origin_code-suggestions" class="code-suggestions" hidden></div>
+              </div>
+              <div class="suggestion-field">
+                <label for="destination_code">
+                  Destination stop code
+                  <input id="destination_code" placeholder="e.g. 75009" autocomplete="off" />
+                </label>
+                <div id="destination_code-suggestions" class="code-suggestions" hidden></div>
+              </div>
             </div>
 
             <div class="card-actions row">
@@ -514,7 +552,7 @@
                   a destination).
                 </li>
                 <li>
-                  <strong>Bus service</strong>: its origin and destination must
+                  <strong>Bus Service</strong>: its origin and destination must
                   be stop codes from step 1.
                 </li>
                 <li>
@@ -534,7 +572,7 @@
             <fieldset>
               <legend>Bus Stop</legend>
 
-              <p><strong>Primary key:</strong> Stop code</p>
+              <p class="primary-key-note"><strong>Primary key:</strong> Stop code</p>
 
               <div class="field-grid crud-fields">
                 <label for="stop_bus_stop_code">
@@ -598,9 +636,9 @@
 
             <!-- BUS SERVICE -->
             <fieldset>
-              <legend>Bus service</legend>
+              <legend>Bus Service</legend>
 
-              <p><strong>Primary key:</strong> Service number + Direction</p>
+              <p class="primary-key-note"><strong>Primary key:</strong> Service number + Direction</p>
 
               <div class="field-grid crud-fields">
                 <label for="service_service_no">
@@ -608,20 +646,29 @@
                   <input id="service_service_no" placeholder="e.g. SER39B" />
                 </label>
 
-                <label for="service_direction">
-                  Direction
-                  <input id="service_direction" placeholder="1 or 2" />
-                </label>
+                <div class="suggestion-field">
+                  <label for="service_direction">
+                    Direction
+                    <input id="service_direction" placeholder="e.g. 1" autocomplete="off" />
+                  </label>
+                  <div id="service_direction-suggestions" class="code-suggestions" hidden></div>
+                </div>
 
-                <label for="service_operator">
-                  Operator
-                  <input id="service_operator" placeholder="e.g. SMRT" />
-                </label>
+                <div class="suggestion-field">
+                  <label for="service_operator">
+                    Operator
+                    <input id="service_operator" placeholder="e.g. SMRT" autocomplete="off" />
+                  </label>
+                  <div id="service_operator-suggestions" class="code-suggestions" hidden></div>
+                </div>
 
-                <label for="service_category">
-                  Category
-                  <input id="service_category" placeholder="e.g. TRUNK" />
-                </label>
+                <div class="suggestion-field">
+                  <label for="service_category">
+                    Category
+                    <input id="service_category" placeholder="e.g. TRUNK" autocomplete="off" />
+                  </label>
+                  <div id="service_category-suggestions" class="code-suggestions" hidden></div>
+                </div>
 
                 <label for="service_origin_code">
                   Origin stop code
@@ -637,34 +684,34 @@
                 </label>
 
                 <label for="service_am_peak_freq">
-                  AM peak frequency
+                  AM peak frequency (optional)
                   <input
                     id="service_am_peak_freq"
-                    placeholder="e.g. 07-08 (optional)"
+                    placeholder="e.g. 07-08"
                   />
                 </label>
 
                 <label for="service_am_offpeak_freq">
-                  AM off-peak frequency
+                  AM off-peak frequency (optional)
                   <input
                     id="service_am_offpeak_freq"
-                    placeholder="e.g. 09-19 (optional)"
+                    placeholder="e.g. 09-19"
                   />
                 </label>
 
                 <label for="service_pm_peak_freq">
-                  PM peak frequency
+                  PM peak frequency (optional)
                   <input
                     id="service_pm_peak_freq"
-                    placeholder="e.g. 10-15 (optional)"
+                    placeholder="e.g. 10-15"
                   />
                 </label>
 
                 <label for="service_pm_offpeak_freq">
-                  PM off-peak frequency
+                  PM off-peak frequency (optional)
                   <input
                     id="service_pm_offpeak_freq"
-                    placeholder="e.g. 09-19 (optional)"
+                    placeholder="e.g. 09-19"
                   />
                 </label>
               </div>
@@ -703,7 +750,7 @@
             <fieldset>
               <legend>Bus Route</legend>
 
-              <p>
+              <p class="primary-key-note">
                 <strong>Primary key:</strong> Service number + Direction + Stop
                 sequence
               </p>
@@ -714,10 +761,13 @@
                   <input id="route_service_no" placeholder="e.g. SER39B" />
                 </label>
 
-                <label for="route_direction">
-                  Direction
-                  <input id="route_direction" placeholder="1 or 2" />
-                </label>
+                <div class="suggestion-field">
+                  <label for="route_direction">
+                    Direction
+                    <input id="route_direction" placeholder="e.g. 1" autocomplete="off" />
+                  </label>
+                  <div id="route_direction-suggestions" class="code-suggestions" hidden></div>
+                </div>
 
                 <label for="route_stop_seq">
                   Stop sequence
@@ -735,50 +785,50 @@
                 </label>
 
                 <label for="route_wd_first_bus">
-                  Weekday first bus
+                  Weekday first bus (optional)
                   <input
                     id="route_wd_first_bus"
-                    placeholder="HHMM, e.g. 0510 (optional)"
+                    placeholder="e.g. 0510"
                   />
                 </label>
 
                 <label for="route_wd_last_bus">
-                  Weekday last bus
+                  Weekday last bus (optional)
                   <input
                     id="route_wd_last_bus"
-                    placeholder="HHMM, e.g. 2309 (optional)"
+                    placeholder="e.g. 2309"
                   />
                 </label>
 
                 <label for="route_sat_first_bus">
-                  Saturday first bus
+                  Saturday first bus (optional)
                   <input
                     id="route_sat_first_bus"
-                    placeholder="HHMM, e.g. 0509 (optional)"
+                    placeholder="e.g. 0509"
                   />
                 </label>
 
                 <label for="route_sat_last_bus">
-                  Saturday last bus
+                  Saturday last bus (optional)
                   <input
                     id="route_sat_last_bus"
-                    placeholder="HHMM, e.g. 2309 (optional)"
+                    placeholder="e.g. 2309"
                   />
                 </label>
 
                 <label for="route_sun_first_bus">
-                  Sunday first bus
+                  Sunday first bus (optional)
                   <input
                     id="route_sun_first_bus"
-                    placeholder="HHMM, e.g. 0509 (optional)"
+                    placeholder="e.g. 0509"
                   />
                 </label>
 
                 <label for="route_sun_last_bus">
-                  Sunday last bus
+                  Sunday last bus (optional)
                   <input
                     id="route_sun_last_bus"
-                    placeholder="HHMM, e.g. 2309 (optional)"
+                    placeholder="e.g. 2309"
                   />
                 </label>
               </div>
@@ -843,6 +893,7 @@
 
     <!-- Load order matters: common.js defines the helpers the others use. -->
     <script src="../static/js/common.js"></script>
+    <script src="../static/js/suggestions.js"></script>
     <script src="../static/js/train.js"></script>
     <script src="../static/js/bus.js"></script>
     <script src="../static/js/dashboard.js"></script>
