@@ -257,7 +257,7 @@ async function showArrivals(code) {
   const box = document.getElementById("arrival-visual");
 
   // Clear the previous result first, like send() does for the other buttons.
-  requestVersion++;
+  const pageVersion = ++requestVersion;
   document.getElementById("status").textContent = "";
   document.getElementById("table").replaceChildren();
   document.getElementById("out").textContent = "";
@@ -268,20 +268,38 @@ async function showArrivals(code) {
     return;
   }
 
+  const url = ARRIVALS_URL + encodeURIComponent(code) + "/latest";
+  const started = performance.now();
+
+  document.getElementById("status").textContent = "Loading...";
   box.innerHTML = '<p class="arr-msg">Loading arrivals…</p>';
 
   try {
-    const res = await fetch(ARRIVALS_URL + encodeURIComponent(code) + "/latest");
+    const res = await fetch(url);
     const body = await res.json();
 
-    if (version !== arrivalRequestVersion) return;
+    // Stop if another button was clicked while this was loading.
+    if (version !== arrivalRequestVersion || pageVersion !== requestVersion) return;
 
-    if (!res.ok) throw new Error(body.error || res.status);
+    // Status line and raw JSON, the same as the other buttons.
+    const ms = (performance.now() - started).toFixed(0);
+    document.getElementById("status").textContent =
+      "GET " + url + " → " + res.status + " (" + ms + " ms)";
+    document.getElementById("out").textContent = JSON.stringify(body, null, 2);
+
+    if (!res.ok) {
+      box.innerHTML =
+        '<p class="arr-msg">Couldn\'t load arrivals: ' +
+        escHtml(body.error || res.status) +
+        "</p>";
+      return;
+    }
 
     renderArrivals(body.data, code);
   } catch (error) {
-    if (version !== arrivalRequestVersion) return;
+    if (version !== arrivalRequestVersion || pageVersion !== requestVersion) return;
 
+    document.getElementById("status").textContent = "Request failed: " + error.message;
     box.innerHTML =
       '<p class="arr-msg">Couldn\'t load arrivals: ' +
       escHtml(error.message) +
