@@ -1,6 +1,4 @@
-# INF2003_TransitIQ
-
-Repository for the INF2003 Database Systems group project.
+# TransitIQ - Smart Public Transport Analytics
 
 TransitIQ organises Singapore bus and train information. Structured reference data (bus stops, services, routes, train stations and lines) is stored in **MySQL**. Time-based data (station crowd density, train service alerts and bus arrival snapshots) is loaded from the included sample data into **MongoDB**. A **Flask** backend exposes JSON endpoints and serves the TransitIQ API tester and station crowd dashboard. The app uses bundled LTA datasets and runs without an LTA API key.
 
