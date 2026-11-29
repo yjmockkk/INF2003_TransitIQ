@@ -627,32 +627,3 @@ searchInput.addEventListener("input", () => {
     searchInput.setCustomValidity("");
     resetResults();
 });
-
-// ---------- STATION SEARCH SUGGESTIONS ----------
-let suggestionStations;
-
-setupSuggestions("busy-search", async (query) => {
-    if (!suggestionStations) {
-        try {
-            const { data } = await fetchJson("/api/train/stations");
-            suggestionStations = [...data, ...fallbackStations];
-        } catch {
-            // Keep the known fallback stations available while MySQL is down.
-        }
-    }
-
-    const matches = new Set();
-    for (const station of suggestionStations ?? fallbackStations) {
-        const { station_name_english, station_name_chinese, station_code } = station;
-        if (!query) {
-            if (station_name_english) matches.add(station_name_english);
-            continue;
-        }
-
-        for (const term of [station_name_english, station_name_chinese, station_code]) {
-            if (term?.toUpperCase().includes(query)) matches.add(term);
-        }
-    }
-
-    return [...matches].sort((a, b) => a.localeCompare(b, "en", { numeric: true })).slice(0, 20);
-}, 150);

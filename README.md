@@ -146,7 +146,14 @@ Enter your MySQL password when prompted each time. The bus and train scripts pop
 ### Bus Import Process
 Ensure the three JSON files are available in `datasets/bus/json/`.
 
+From the project root, run:
+
+    python database/scripts/bus_import.py
+
+Enter your MySQL password when prompted.
+
 The bus import script performs the following operations:
+
 1. Loads and checks the three local JSON datasets.
 2. Connects to the `Transitiq` MySQL database.
 3. Clears existing records in the order:

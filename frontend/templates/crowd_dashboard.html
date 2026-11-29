@@ -93,11 +93,12 @@
                 <option value="TEL">Thomson-East Coast Line</option>
             </select>
 
-            <span class="suggestion-field">
-                <label for="station">Station code:</label>
-                <input id="station" type="search" placeholder="e.g. NS17" autocomplete="off">
-                <span id="station-suggestions" class="code-suggestions" hidden></span>
-            </span>
+            <label for="station">Station code:</label>
+            <input
+                id="station"
+                type="search"
+                placeholder="e.g. NS17"
+            >
 
             <label for="crowd">Crowd level:</label>
             <select id="crowd">
@@ -153,19 +154,16 @@
     </div>
 
         <form id="busy-hours-form">
-            <div class="suggestion-field">
-                <label for="busy-search">Station name or code:</label>
+            <label for="busy-search">Station name or code:</label>
 
-                <input
-                    id="busy-search"
-                    type="search"
-                    placeholder="e.g. Bishan, 碧山, CC15"
-                    maxlength="100"
-                    autocomplete="off"
-                    required
-                >
-                <div id="busy-search-suggestions" class="code-suggestions" hidden></div>
-            </div>
+            <input
+                id="busy-search"
+                type="search"
+                placeholder="e.g. Bishan, 碧山, CC15"
+                maxlength="100"
+                autocomplete="off"
+                required
+            >
 
             <button id="busy-search-button" type="submit">
                 Search
@@ -185,8 +183,6 @@
 
         <div id="busy-tables"></div>
     </section>
-
-    <script src="{{ url_for('static', filename='js/suggestions.js') }}"></script>
 
     <script
         type="module"

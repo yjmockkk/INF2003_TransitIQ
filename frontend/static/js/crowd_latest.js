@@ -268,17 +268,6 @@ lineFilter.addEventListener("change", displayRows);
 crowdFilter.addEventListener("change", displayRows);
 stationFilter.addEventListener("input", displayRows);
 
-setupSuggestions("station", (prefix) => {
-    const line = lineFilter.value;
-    const codes = new Set();
-    for (const observation of observations) {
-        if (line && observation.line_code !== line) continue;
-        const code = observation.station_code.toUpperCase();
-        if (code.startsWith(prefix)) codes.add(code);
-    }
-    return [...codes].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
-});
-
 resetButton.addEventListener("click", () => {
     lineFilter.value = "";
     stationFilter.value = "";
