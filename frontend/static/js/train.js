@@ -16,11 +16,6 @@ function stationBody() {
 }
 
 // ---------- ROUTE VISUALISATION ----------
-// type is "route" (fewest transfers) or "shortest-route" (fewest stops).
-function routeUrl(type) {
-  return "/api/train/analytics/" + type + "?from=" + v("r_from") + "&to=" + v("r_to");
-}
-
 async function showRoute(url) {
   const visualVersion = ++routeRequestVersion;
   const box = document.getElementById("route-visual");
@@ -243,7 +238,7 @@ function renderRoute(json) {
   });
 }
 
-// ---------- STATION NEIGHBOURS TABLE ----------
+// ---------- STATION NEIGHBOURS TABLE (new) ----------
 async function showNeighbours() {
   const visualVersion = ++neighbourRequestVersion;
   const box = document.getElementById("neighbour-visual");
@@ -299,7 +294,7 @@ async function showNeighbours() {
   box.appendChild(wrap);
 }
 
-// ---------- LINE SIZES PIE CHART ----------
+// ---------- LINE SIZES PIE CHART (new) ----------
 const LRT_SHADES = ["#748477", "#98a59b", "#566358"];
 
 const PIE_COLOURS = {
@@ -446,3 +441,41 @@ async function showStation() {
     box.appendChild(el("p", "empty-note", "Not an interchange station."));
   }
 }
+
+// ---------- STATION AND LINE OPTIONS ----------
+async function loadTrainOptions() {
+  try {
+    const response = await fetch("/api/train/stations");
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+    const { data } = await response.json();
+    const lineCodes = [...new Set(data.map((row) => row.line_code).filter(Boolean))]
+      .sort();
+    setupSuggestions("line", (prefix) => lineCodes.filter((code) => code.startsWith(prefix)));
+    setupSuggestions("c_line", (prefix) => lineCodes.filter((code) => code.startsWith(prefix)));
+
+    setupSuggestions("q", (prefix) => {
+      const line = document.getElementById("line").value.trim().toUpperCase();
+      const names = new Set();
+      for (const station of data) {
+        if (line && station.line_code !== line) continue;
+        if (station.station_name_english) names.add(station.station_name_english);
+        if (prefix && station.station_name_chinese) names.add(station.station_name_chinese);
+      }
+      return [...names]
+        .filter((name) => name.toUpperCase().startsWith(prefix))
+        .sort((a, b) => a.localeCompare(b, "en"));
+    });
+
+    const stationCodes = [...new Set(data.map((row) => row.station_code).filter(Boolean))]
+      .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+
+    for (const id of ["scode", "n_code", "r_from", "r_to"]) {
+      setupSuggestions(id, (prefix) => stationCodes.filter((code) => code.startsWith(prefix)));
+    }
+  } catch (error) {
+    console.error("Could not load train options:", error);
+  }
+}
+
+loadTrainOptions();

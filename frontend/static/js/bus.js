@@ -3,6 +3,9 @@
 // Depends on common.js.
 
 function getBusRoute() {
+  const direction = document.getElementById("bus_direction");
+  if (!direction.reportValidity()) return;
+
   call(
     "/api/bus/services/" +
     v("bus_service") +
@@ -253,6 +256,8 @@ async function showArrivals(code) {
   const version = ++arrivalRequestVersion;
   const box = document.getElementById("arrival-visual");
 
+  code = (code || "").trim();
+
   if (!code) {
     box.innerHTML = '<p class="arr-msg">Enter a bus stop code.</p>';
     return;
@@ -266,7 +271,9 @@ async function showArrivals(code) {
 
     if (version !== arrivalRequestVersion) return;
 
-    if (!res.ok) throw new Error(body.error || res.status);
+    if (!res.ok) throw new Error(body?.error || res.status);
+
+    if (!body?.data) throw new Error("No arrival snapshot was returned.");
 
     renderArrivals(body.data, code);
   } catch (error) {
@@ -283,16 +290,7 @@ function arrivalChip(bus, ageMin) {
   if (!bus || bus.minutes_away == null) return "";
 
   const mins = Math.round(bus.minutes_away - ageMin);
-
-  // Same wording as the LTA bus stop displays.
-  let time;
-  if (mins > 180) {
-    time = "—";
-  } else if (mins <= 0) {
-    time = "Arr";
-  } else {
-    time = mins + " min";
-  }
+  const time = mins > 180 ? "—" : mins <= 0 ? "Arr" : mins + " min";
 
   const load = LOAD_INFO[bus.load] || { cls: "ld-na", label: bus.load || "" };
   const type = TYPE_LABEL[bus.bus_type] || "";
@@ -341,13 +339,11 @@ function renderArrivals(doc, code) {
 
   const name = doc.bus_stop_name ? " – " + doc.bus_stop_name : "";
 
-  // Sort by service number, e.g. 3, 10, 10e, 39.
-  const services = doc.services.slice();
-  services.sort((a, b) => {
-    const diff = parseInt(a.service_no) - parseInt(b.service_no);
-    if (diff !== 0) return diff;
-    return a.service_no.localeCompare(b.service_no);
-  });
+  const services = (doc.services || []).slice().sort(
+    (a, b) =>
+      parseInt(a.service_no) - parseInt(b.service_no) ||
+      String(a.service_no).localeCompare(String(b.service_no))
+  );
 
   let html = `
     <div class="arr-head">
@@ -387,4 +383,54 @@ function renderArrivals(doc, code) {
   document
     .getElementById("refresh-arrivals")
     .addEventListener("click", () => showArrivals(code));
+}
+// ---------- BUS FIELD SUGGESTIONS ----------
+const busRecordOptions = {
+  service_direction: ["1", "2"],
+  route_direction: ["1", "2"],
+  service_operator: ["GAS", "SBST", "SMRT", "TTS"],
+  service_category: ["CITY_LINK", "EXPRESS", "FEEDER", "TRUNK"],
+};
+
+for (const [id, options] of Object.entries(busRecordOptions)) {
+  setupSuggestions(id, (prefix) => options.filter((option) => option.startsWith(prefix)));
+}
+
+async function fetchBusSuggestionRows(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  const { data } = await response.json();
+  return data;
+}
+
+function setupBusListSuggestions(id, path, key) {
+  let values;
+  setupSuggestions(id, async (prefix) => {
+    if (!values) {
+      const rows = await fetchBusSuggestionRows(path);
+      values = [...new Set(rows.map((row) => row[key]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    }
+    return values.filter((value) => value.toUpperCase().startsWith(prefix));
+  }, 150);
+}
+
+setupBusListSuggestions("arr_stop", "/api/bus-arrivals/stops", "bus_stop_code");
+setupBusListSuggestions("bus_service", "/api/bus/services", "service_no");
+
+for (const id of ["bus_q", "origin_code", "destination_code"]) {
+  setupSuggestions(id, async (query) => {
+    if (!query && id !== "bus_q") {
+      // Example stop codes from the bundled dataset.
+      return ["08057", "14009", "22009", "46009", "54009", "67009", "75009"];
+    }
+
+    const params = new URLSearchParams({ q: query, limit: "20" });
+    const rows = await fetchBusSuggestionRows(`/api/bus/stops?${params}`);
+
+    if (id === "bus_q") {
+      return [...new Set(rows.map((row) => row.description || row.bus_stop_code))];
+    }
+    return rows.map((row) => row.bus_stop_code);
+  }, 150);
 }
