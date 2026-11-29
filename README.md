@@ -2,7 +2,7 @@
 
 Repository for the INF2003 Database Systems group project.
 
-TransitIQ organises Singapore bus and train information. Structured reference data (bus stops, services, routes, train stations and lines) is stored in **MySQL**. Time-based operational data (station crowd density and train service alerts) is stored in **MongoDB**. A **Flask** backend exposes the data as JSON endpoints, and includes a test page for checking every query.
+TransitIQ organises Singapore bus and train information. Structured reference data (bus stops, services, routes, train stations and lines) is stored in **MySQL**. Time-based data (station crowd density, train service alerts and bus arrival snapshots) is loaded from the included sample data into **MongoDB**. A **Flask** backend exposes the data as JSON endpoints, and includes a test page for checking every query.
 
 ## 1. Prerequisites
 
@@ -10,7 +10,8 @@ TransitIQ organises Singapore bus and train information. Structured reference da
 - MySQL Server 8.0 installed and running locally
 - MySQL Workbench or DBeaver (or another MySQL client)
 - MongoDB Community Server and MongoDB Compass 
-- The train CSV datasets present in `datasets/train/csv/`
+- The bus JSON datasets present in `datasets/mysql/bus/`
+- The train CSV datasets present in `datasets/mysql/train/csv/`
 
 ---
 
@@ -22,18 +23,18 @@ From the project root, run:
 pip install -r requirements.txt
 ```
 
-This installs the packages the project uses: Flask, `mysql-connector-python`, `python-dotenv`, `requests` and `pymongo`. If you use a virtual environment, activate it first.
+This installs the packages the project uses: Flask, `mysql-connector-python`, `python-dotenv` and `pymongo`. If you use a virtual environment, activate it first.
 
 If any package is reported as missing, install it directly with the same Python that runs the scripts:
 
 ```
-python -m pip install flask mysql-connector-python python-dotenv requests pymongo
+python -m pip install flask mysql-connector-python python-dotenv pymongo
 ```
 
 To confirm the install worked:
 
 ```
-python -c "import flask, mysql.connector, dotenv, requests, pymongo; print('ok')"
+python -c "import flask, mysql.connector, dotenv, pymongo; print('ok')"
 ```
 
 ---
@@ -91,28 +92,35 @@ The database should contain these seven tables:
 - `StationLine`
 - `StationConnection`
 
-`StationConnection` is created empty by `train_schema.sql`. It stores a copy of the station-to-station connections defined by the view `v_name_graph`, so route lookups are fast. It is filled in section 5.5, after the train data has been imported.
+`StationConnection` is created empty by `train_schema.sql`. It stores a copy of the station-to-station connections defined by the view `v_name_graph`, so route lookups are fast. It is filled in section 4.5, after the train data has been imported.
 
 ### 4.2 Verify the bus and train dataset files
 
 Ensure that the following bus and train datasets are available:
 
 ```
-datasets/bus/json
+datasets/mysql/bus/
 ├── BusRoutes.json
-└── BusServices.json
+├── BusServices.json
 └── BusStops.json
 
-datasets/train/csv/
+datasets/mysql/train/csv/
 ├── train_stations.csv
 └── train_lines.csv
 
-datasets/train/excel/
-├── Train Station Codes and Chinese Names.xlsx
+datasets/mysql/train/excel/
+├── Train Station Codes and Chinese Names.xls
 └── Train Line Codes.xlsx
+
+datasets/mongodb/sample_data/
+├── BusArrival.zip
+├── StationCrowdDensity.json
+└── TrainServiceAlert.json
 ```
 
 CSV files must be saved as **CSV UTF-8 (Comma delimited)** so that special characters and Chinese station names load correctly.
+
+`bus_import.py` reads the bus JSON datasets saved in `datasets/mysql/bus/`. Keep the exact filenames shown above.
 
 ### 4.3 Check the MySQL connection settings in the import scripts
 
@@ -131,7 +139,7 @@ These settings are separate from `backend/.env`, which is used by the Flask back
 
 ### 4.4 Run the import scripts
 
-From the project root, load the bundled files into MySQL.
+From the project root, load the bundled files into MySQL, run:
 
 ```
 python database/scripts/bus_import.py
@@ -141,7 +149,7 @@ python database/scripts/train_import.py
 Enter your MySQL password when prompted each time. The bus and train scripts populate separate tables and can be run in either order.
 
 ### Bus Import Process
-Ensure the three JSON files are available in `datasets/bus/json/`.
+Ensure the three JSON files are available in `datasets/mysql/bus/`.
 
 From the project root, run:
 
@@ -187,18 +195,6 @@ The final MySQL database counts after the fresh import were:
     BusService: 802 total rows
     BusRoute: 26972 total rows
 
-Note: The source record counts may change when the LTA datasets are updated.
-
-#### Optional: Refresh the saved bus datasets
-The included JSON files can be imported directly. To retrieve fresh
-datasets from LTA DataMall, run:
-
-    python database/scripts/retrieve_bus_data.py
-
-An LTA DataMall Account Key and internet connection are required. The script retrieves all pages and saves the three JSON files in `datasets/bus/json/`, backing up previous files automatically.
-
-Retrieval does not modify MySQL. Run `bus_import.py` afterwards to load the refreshed files into the database.
-
 #### Train import process
 
 `train_import.py` reads the converted train CSV datasets and populates the `TrainLine`, `TrainStation` and `StationLine` tables. The expected output is:
@@ -210,11 +206,8 @@ StationLine records processed: 213
 Import completed successfully!
 ```
 
-Check these counts against the actual output when you run the script. Both scripts can be run again safely: existing rows are updated rather than duplicated.
+Check these counts against the actual output when you run the script. The train importer updates existing keys rather than duplicating them. The bus importer clears and reloads its three tables, including any manually created bus records.
 
-### 5.5 Create the train views and fill `StationConnection`
-
-Do this after the train import in section 5.4, because the views read the imported train tables.
 ### 4.5 Create the train views and fill `StationConnection`
 
 Do this after the train import in section 4.4, because the views read the imported train tables.
@@ -260,8 +253,9 @@ SELECT COUNT(*) AS total_station_lines FROM StationLine;
 SELECT COUNT(*) AS total_station_connections FROM StationConnection;
 ```
 
-- The bus table counts should reflect the successfully imported LTA records after the fresh import. Counts may differ from the API source totals if records are skipped due to missing values, foreign-key constraints or duplicate primary keys.
+- The bus table counts should reflect the successfully imported records from the saved JSON files. Counts may differ from the JSON source totals due to skipped records or duplicate primary keys.
 - `StationConnection` should have the same number of rows as `v_name_graph`.
+- Re-running `bus_import.py` reloads the saved JSON files into MySQL.
 
 ---
 
@@ -287,7 +281,7 @@ mongodb://localhost:27017
 
 ### 5.2 Check your settings
 
-The sample importers and Flask read `MONGO_URI` and `MONGO_DB` from `backend/.env` (section 3.1). If your local database already contains live data, you can set `MONGO_DB` to a fresh name such as `TransitIQ_demo` for the sample demo.
+The sample importers and Flask read `MONGO_URI` and `MONGO_DB` from `backend/.env` (section 3.1). If your local database already contains other data, you can set `MONGO_DB` to a fresh name such as `TransitIQ_demo` for the sample demo.
 
 ### 5.3 Load the train crowd and service alert samples
 
@@ -297,22 +291,22 @@ Run the one-time importer from the project root.
 python database/scripts/train_sample_import.py
 ```
 
-The importer reads two bundled files from `database/nosql/sample_data/` and prints the following counts.
+The importer reads two bundled files from `datasets/mongodb/sample_data/` and prints the following counts.
 
 | Sample file | MongoDB collection | Sample documents |
 |---|---|---:|
 | `StationCrowdDensity.json` | `StationCrowdDensity` | 86,466 |
 | `TrainServiceAlert.json` | `TrainServiceAlert` | 5 |
 
-The importer creates the collections and their indexes through `mongo_db.py`. Rerunning it replaces matching sample documents by `_id`. The train crowd and alert features use the saved snapshots and require no LTA API key.
+The importer creates the collections and their indexes through `mongo_db.py`. Rerunning it replaces matching sample documents by `_id`. The train crowd and alert features use these saved snapshots.
 
 ### 5.4 Check your data
 
 In MongoDB Compass, open the database named by `MONGO_DB` and check the **Documents** and **Indexes** tabs for both collections. After starting Flask (section 6), open `http://localhost:5000/crowd-dashboard` to view crowd levels, busy-hour summaries and the latest saved service alert.
 
-### 5.5 Load the bus arrival sample data (no API key needed)
+### 5.5 Load the bus arrival sample data
 
-Bus arrival monitoring uses saved snapshots from the LTA DataMall Bus Arrival API. A snapshot of every service at each of 10 bus stops was taken about every 15 minutes from 31 Oct to 8 Nov 2026 (with a few gaps), giving 3,417 snapshots. They are stored in `database/nosql/sample_data/BusArrival.zip`.
+Bus arrival monitoring uses the sample data in `datasets/mongodb/sample_data/BusArrival.zip`. It holds 3,417 snapshots of every service at 10 bus stops, taken about every 15 minutes from 31 Oct to 8 Nov 2026 (with a few gaps).
 
 From the project root, run:
 
@@ -357,12 +351,8 @@ Start the app (section 6), then try these. The Bus arrivals box on the test page
 Notes:
 
 - `hours` is between 1 and 168 (default 24). The window counts back from the stop's newest snapshot, not from the current time, so the analytics also work on the saved data.
-- On the test page, a snapshot older than 15 minutes shows the arrival times as they were recorded, with the date and time it was taken.
+- On the test page, each snapshot shows the arrival times as they were recorded, with the date and time it was taken.
 - **Warning:** `DELETE /api/bus-arrivals/old?days=7` counts from today, so it deletes all of the sample data. If that happens, run `bus_arrival_sample_import.py` again.
-
-#### Optional: collect live bus arrivals
-
-`database/scripts/bus_arrival_import.py` fetches the current arrivals for the 10 stops from LTA DataMall and adds one snapshot per stop each time it runs. It needs `LTA_ACCOUNT_KEY` in `backend/.env`. The app does not run it automatically, and it is not needed for the rest of the project.
 
 ---
 
@@ -382,21 +372,17 @@ The server starts at `http://localhost:5000`. Leave the terminal open while you 
 
 | Problem | Fix |
 |---|---|
-| `ModuleNotFoundError: mysql` | Run section 3 again, using the same Python that runs the script |
-| `ModuleNotFoundError: No module named 'requests'` | Run section 3 |
-| `ModuleNotFoundError: No module named 'pymongo'` | Run section 3 |
-| `LTA_API_KEY is not set` | Set the environment variable in the same terminal (section 4.2) |
-| LTA API returns 401 or 403 | Check the API key and access permissions |
-| LTA API returns 429 | Reduce request frequency and retry later |
-| `Table ... doesn't exist` | Execute the database creation and schema scripts first (section 5.1) |
+| `ModuleNotFoundError: mysql` | Run section 2 again, using the same Python that runs the script |
+| `ModuleNotFoundError: No module named 'pymongo'` | Run section 2 |
+| `Table ... doesn't exist` | Execute the database creation and schema scripts first (section 4.1) |
 | `Table ... StationConnection doesn't exist` | Run `train_schema.sql` before `train_view.sql` |
-| `View ... doesn't exist` | Run `train_view.sql` (section 5.5) |
+| `View ... doesn't exist` | Run `train_view.sql` (section 4.5) |
 | `Can't connect to MySQL server` | Start the MySQL service and check the `host` and `port` values |
 | `Access denied` | Check the MySQL username, password and permissions |
-| `FileNotFoundError` | Check the train CSV filenames and folder structure |
+| `FileNotFoundError` | Check bus JSON files in `datasets/mysql/bus/` and train CSV files in `datasets/mysql/train/csv/`. |
 | Garbled Chinese text | Re-export the train CSVs as UTF-8 |
 | Bus records skipped | Check the reported missing fields, invalid values or foreign-key references |
-| Different database row counts | Review skipped records, duplicate keys and the API source record counts |
+| Different database row counts | Review skipped records, duplicate keys and the saved dataset record counts. |
 | Bus table clearing fails | Check whether other tables reference the bus tables through foreign keys |
 | Route API returns no route, or `StationConnection` has 0 rows | Run the train import, then re-run `train_view.sql` |
 | Route results look out of date after changing stations | Re-run `train_view.sql` to refresh `StationConnection` |
@@ -410,12 +396,12 @@ The server starts at `http://localhost:5000`. Leave the terminal open while you 
 
 | Problem | Fix |
 |---|---|
-| `Import "flask" could not be resolved` (VS Code) | Run section 3, then pick the right interpreter with `Ctrl+Shift+P`, then Python: Select Interpreter |
+| `Import "flask" could not be resolved` (VS Code) | Run section 2, then pick the right interpreter with `Ctrl+Shift+P`, then Python: Select Interpreter |
 | `ModuleNotFoundError` when starting the server | Run `python -m pip install -r requirements.txt` so pip uses the same Python |
 | `Authentication plugin 'auth_gssapi_client' is not supported` | Another server (usually MariaDB) is answering on your port, or the password is wrong. Check `.env` and set `DB_PORT` to the MySQL 8.0 port from `SELECT @@port` |
 | `Can't connect to MySQL server` when starting the API | Start the MySQL service and check `DB_HOST` and `DB_PORT` in `.env` |
-| `/api/health` fails | Check every value in `.env` and that `DB_NAME` is `Transitiq` |
-| Test page at `/` is blank | Check that `frontend/templates/api_tester.html` exists |
+| The glance cards show `n/a` | Check every value in `.env` and that `DB_NAME` is `Transitiq` |
+| Test page at `/` is blank | Check that `frontend/templates/transit_iq.html` exists |
 | Port 5000 already in use | Stop the other program, or change `port=5000` in `app.py` |
 
 ### Bus CRUD troubleshooting
@@ -432,8 +418,6 @@ The server starts at `http://localhost:5000`. Leave the terminal open while you 
 | Test records disappear after running the bus importer | The importer clears and repopulates all three bus tables. Create fresh test records after importing. |
 | A successful write is followed by a read error | The write may already be committed. Read the record before retrying Create to avoid a duplicate-key error. |
 
-## 8. LTA data and API key security
+## 8. LTA data
 
-- **The sample-data setup runs without an LTA DataMall API key.** The optional live bus tools use a key to request fresh data from LTA. Keep credentials private and exclude `backend/.env` from submission archives.
 - **What the data contains.** The saved LTA data is public transport information: bus stops, services, routes, arrival times, bus load and bus type, plus train crowd levels and service alerts. It contains no personal data. It is used for this academic project under the LTA DataMall terms of use.
-- **If a key is exposed** (for example in a screenshot or chat), request a new key from LTA DataMall and update your own `.env`.

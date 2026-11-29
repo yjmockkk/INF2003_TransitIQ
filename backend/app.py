@@ -1,6 +1,5 @@
-from flask import Flask, jsonify, render_template
+from flask import Flask, render_template
 
-import db
 from routes.train import bp as train_bp
 from routes.train_analytics import bp as train_analytics_bp
 from routes.bus import bp as bus_bp
@@ -25,15 +24,9 @@ app.register_blueprint(bus_arrival_bp)
 app.register_blueprint(bus_analysis_bp)
 app.register_blueprint(train_analytics_bp)
 
-@app.get("/api/health")
-def health():
-    row = db.query("SELECT DATABASE() AS db, VERSION() AS version", one=True)
-    return jsonify({"status": "ok", **row})
-
-
 @app.get("/")
-def api_tester():
-    return render_template("api_tester.html")
+def transit_iq():
+    return render_template("transit_iq.html")
 
 @app.get("/crowd-dashboard")
 def crowd_dashboard():

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>TransitIQ - Group 14</title>
+    <link rel="icon" type="image/png" href="../static/img/favicon.png" />
+
+    <link rel="stylesheet" href="../static/css/main_style.css" />
+    <link rel="stylesheet" href="../static/css/transit_iq.css" />
+  </head>
+
+  <body>
+    <header class="page-header">
+      <span class="line-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <h1>TransitIQ - Group 14</h1>
+    </header>
+
+    <main class="tester-shell">
+      <!-- TRANSPORT TABS AND UTILITY ACTIONS -->
+      <div class="tester-toolbar">
+        <nav class="tabs" aria-label="Transport type">
+          <button
+            id="train-tab"
+            class="active"
+            type="button"
+            aria-pressed="true"
+            onclick="showTab('train')"
+          >
+            Train
+          </button>
+          <button
+            id="bus-tab"
+            type="button"
+            aria-pressed="false"
+            onclick="showTab('bus')"
+          >
+            Bus
+          </button>
+        </nav>
+
+        <div class="toolbar-actions row">
+          <button
+            type="button"
+            onclick="window.location.href = '/crowd-dashboard'"
+          >
+            Station Crowd
+          </button>
+        </div>
+      </div>
+
+      <!-- NETWORK AT A GLANCE -->
+      <section class="glance" aria-labelledby="glance-heading">
+        <div class="glance-head">
+          <div>
+            <h2 id="glance-heading">The network at a glance</h2>
+            <p class="glance-sub">What is in the TransitIQ database right now.</p>
+          </div>
+          <img
+            class="glance-logo"
+            src="../static/img/transitiq_logo.png"
+            alt="TransitIQ logo"
+            width="145"
+            height="120"
+          />
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat stat-status">
+            <span class="status-pill" id="g-status">Checking…</span>
+            <span class="status-label">Train service status</span>
+            <small id="g-status-note">Loading the latest alert…</small>
+          </div>
+
+          <div class="stat">
+            <strong>
+              <svg class="stat-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M8 18l-2 3m10-3 2 3M9 14h.01M15 14h.01"/>
+              </svg><span class="stat-inline" id="g-stations">–</span>
+            </strong>
+            <span>MRT and LRT stations</span>
+            <small>On <span class="stat-inline" id="g-lines">–</span> lines, in MySQL</small>
+          </div>
+
+          <div class="stat">
+            <strong>
+              <svg class="stat-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <rect x="3" y="4" width="18" height="15" rx="3"/><path d="M3 11h18M6 19v2m12-2v2M7 15h.01M17 15h.01"/>
+              </svg><span class="stat-inline" id="g-bus-stops">–</span>
+            </strong>
+            <span>Bus stops</span>
+            <small>In MySQL</small>
+          </div>
+
+          <div class="stat">
+            <strong>
+              <svg class="stat-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24">
+                <circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3ZM4 5a3 3 0 0 0 0 6m16-6a3 3 0 0 1 0 6M2 19v-2a4 4 0 0 1 3-4m17 6v-2a4 4 0 0 0-3-4"/>
+              </svg><span class="stat-inline" id="g-crowd">–</span>
+            </strong>
+            <span>Latest crowd readings</span>
+            <small>One per station, in MongoDB</small>
+          </div>
+        </div>
+
+        <div class="chart-grid">
+          <div class="panel">
+            <h3>Stations on each line</h3>
+            <p>Each bar uses the line's own colour.</p>
+            <div id="g-line-bars"><p class="empty-note">Loading…</p></div>
+          </div>
+
+          <div class="panel">
+            <h3>Bus services by operator</h3>
+            <p>Share of bus services run by each operator.</p>
+
+            <div class="pie-wrap">
+              <div
+                class="pie"
+                id="g-op-pie"
+                role="img"
+                aria-label="Pie chart of bus services by operator"
+              ></div>
+              <ul class="pie-legend" id="g-op-legend"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TRAIN CONTROLS -->
+      <section id="train-panel" aria-labelledby="train-heading">
+        <div class="section-intro">
+          <h2 id="train-heading">Train API</h2>
+          <p>Find stations, explore the network, and test station records.</p>
+        </div>
+
+        <div class="tester-grid">
+          <!-- SEARCH STATIONS -->
+          <section class="tester-card">
+            <h3>Search stations</h3>
+            <p class="card-description">
+              Search by station name and optionally filter by line.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="q">
+                Station name
+                <input id="q" placeholder="e.g. Bishan or 碧山" />
+              </label>
+              <label for="line">
+                Line code (optional)
+                <input id="line" placeholder="e.g. NSL" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="searchStations()"
+              >
+                Search stations
+              </button>
+            </div>
+          </section>
+
+          <!-- SINGLE STATION LOOKUP -->
+          <section class="tester-card">
+            <h3>Find a station</h3>
+            <p class="card-description">
+              Retrieve a station using its station code.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="scode">
+                Station code
+                <input id="scode" value="NS17" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button class="btn-primary" type="button" onclick="showStation()">
+                Get station
+              </button>
+            </div>
+          </section>
+
+          <!-- STATION NEIGHBOURS -->
+          <section class="tester-card">
+            <h3>Station neighbours</h3>
+            <p class="card-description">
+              Find stations connected to the selected station.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="n_code">
+                Station code
+                <input id="n_code" value="NS17" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="showNeighbours()"
+              >
+                Get neighbours
+              </button>
+            </div>
+          </section>
+          <div class="center-row">
+            <!-- ROUTE PLANNER -->
+            <section class="tester-card">
+              <h3>Route planner</h3>
+              <p class="card-description">
+                Compare routes by number of transfers or stops.
+              </p>
+
+              <div class="field-grid crud-fields">
+                <label for="r_from">
+                  From station code
+                  <input id="r_from" value="NS1" />
+                </label>
+                <label for="r_to">
+                  To station code
+                  <input id="r_to" value="NE17" />
+                </label>
+              </div>
+
+              <div class="card-actions row">
+                <button class="btn-primary" type="button" onclick="showRoute(routeUrl('route'))">
+                  Fewest transfers
+                </button>
+                <button type="button" onclick="showRoute(routeUrl('shortest-route'))">
+                  Fewest stops
+                </button>
+              </div>
+            </section>
+
+            <!-- NETWORK ANALYTICS -->
+            <section class="tester-card">
+              <h3>Network analytics</h3>
+              <p class="card-description">
+                Explore line sizes, interchange stations, and line connections.
+              </p>
+
+              <div class="card-actions row">
+                <button type="button" onclick="showLineSizes()">
+                  Line sizes
+                </button>
+                <button
+                  type="button"
+                  onclick="call('/api/train/analytics/interchanges')"
+                >
+                  Interchanges
+                </button>
+                <button
+                  type="button"
+                  onclick="call('/api/train/analytics/line-connections')"
+                >
+                  Line connections
+                </button>
+              </div>
+            </section>
+          </div>
+          <!-- STATION MANAGEMENT -->
+          <details class="tester-card card-wide station-management">
+            <summary>Manage station records</summary>
+
+            <p class="card-description">
+              Create a test station, update its details, or delete it. These
+              actions change the connected database.
+            </p>
+
+            <p class="field-help">
+              <strong>Create:</strong> the line code must already exist, and the
+              station code must be new.<br />
+              <strong>Update:</strong> use the existing station code. Both names
+              are required. If you enter a line code, the station moves to that
+              line (it is removed from its current line).<br />
+              <strong>Delete:</strong> removes the station and its line
+              assignment.
+            </p>
+
+            <p><strong>Primary key:</strong> Station code</p>
+
+            <div class="field-grid crud-fields">
+              <label for="c_code">
+                Station code
+                <input id="c_code" value="TEST1" />
+              </label>
+              <label for="c_en">
+                English name
+                <input id="c_en" value="Test Station" />
+              </label>
+              <label for="c_zh">
+                Chinese name
+                <input id="c_zh" value="测试站" />
+              </label>
+              <label for="c_line">
+                Line code
+                <input id="c_line" value="NSL" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="send('POST', '/api/train/stations', stationBody())"
+              >
+                Create station
+              </button>
+              <button
+                type="button"
+                onclick="send('PUT', '/api/train/stations/' + v('c_code'), stationBody())"
+              >
+                Update station
+              </button>
+              <button
+                class="btn-danger"
+                type="button"
+                onclick="send('DELETE', '/api/train/stations/' + v('c_code'))"
+              >
+                Delete station
+              </button>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- BUS CONTROLS -->
+      <section id="bus-panel" aria-labelledby="bus-heading" hidden>
+        <div class="section-intro">
+          <h2 id="bus-heading">Bus API</h2>
+          <p>Check arrivals, browse bus data, and manage test records.</p>
+        </div>
+
+        <div class="tester-grid">
+          <!-- BUS ARRIVALS -->
+          <section class="tester-card card-wide">
+            <h3>Bus arrivals</h3>
+            <p class="card-description">
+              View the latest available arrival snapshot for a bus stop.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="arr_stop">
+                Stop code
+                <input id="arr_stop" placeholder="e.g. 46009" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="showArrivals(raw('arr_stop'))"
+              >
+                Get arrivals
+              </button>
+            </div>
+          </section>
+
+          <!-- SEARCH BUS STOPS -->
+          <section class="tester-card">
+            <h3>Search bus stops</h3>
+            <p class="card-description">
+              Search using a stop code, road name, or stop name.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="bus_q">
+                Search
+                <input id="bus_q" placeholder="Stop code, road or stop name" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="call('/api/bus/stops?q=' + v('bus_q'))"
+              >
+                Search bus stops
+              </button>
+            </div>
+          </section>
+
+          <!-- BUS SERVICES -->
+          <section class="tester-card">
+            <h3>Bus Services</h3>
+            <p class="card-description">Browse the available bus services.</p>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="call('/api/bus/services')"
+              >
+                Get bus services
+              </button>
+            </div>
+          </section>
+
+          <!-- BUS ROUTE LOOKUP -->
+          <section class="tester-card">
+            <h3>Find a bus route</h3>
+            <p class="card-description">
+              Choose a service number and direction to view its route.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="bus_service">
+                Service number
+                <input id="bus_service" placeholder="e.g. 27" />
+              </label>
+              <label for="bus_direction">
+                Direction
+                <select id="bus_direction">
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button class="btn-primary" type="button" onclick="getBusRoute()">
+                Get bus route
+              </button>
+            </div>
+          </section>
+
+          <!-- DIRECT CONNECTIONS -->
+          <section class="tester-card">
+            <h3>Direct connections</h3>
+            <p class="card-description">
+              Find direct bus connections between two stops.
+            </p>
+
+            <div class="field-grid crud-fields">
+              <label for="origin_code">
+                Origin stop code
+                <input id="origin_code" placeholder="e.g. 01012" />
+              </label>
+              <label for="destination_code">
+                Destination stop code
+                <input id="destination_code" placeholder="e.g. 01023" />
+              </label>
+            </div>
+
+            <div class="card-actions row">
+              <button
+                class="btn-primary"
+                type="button"
+                onclick="getDirectConnections()"
+              >
+                Get direct connections
+              </button>
+            </div>
+          </section>
+
+          <!-- BUS NETWORK ANALYSIS -->
+          <section class="tester-card">
+            <h3>Bus network analysis</h3>
+            <p class="card-description">
+              Explore stop connectivity and compare operators.
+            </p>
+
+            <div class="card-actions row">
+              <button
+                type="button"
+                onclick="call('/api/bus/analysis/stop-connectivity')"
+              >
+                Stop connectivity
+              </button>
+              <button
+                type="button"
+                onclick="call('/api/bus/analysis/operator-comparison')"
+              >
+                Operator comparison
+              </button>
+            </div>
+          </section>
+
+          <!-- BUS RECORD MANAGEMENT -->
+          <details class="tester-card card-wide bus-management">
+            <summary>Manage bus records</summary>
+
+            <p class="card-description">
+              To update a record, enter its existing primary key and change the
+              other fields. Keep all primary key fields unchanged. Create,
+              update, and delete actions change the connected database.
+            </p>
+
+            <div class="field-help">
+              <strong>Create in this order:</strong>
+              <ol>
+                <li>
+                  <strong>Bus Stop</strong>: create at least two (an origin and
+                  a destination).
+                </li>
+                <li>
+                  <strong>Bus service</strong>: its origin and destination must
+                  be stop codes from step 1.
+                </li>
+                <li>
+                  <strong>Bus Route</strong>: its service number and direction
+                  must match step 2, and its stop code must come from step 1.
+                </li>
+              </ol>
+              <strong>To update:</strong> fill in the primary key, then only the
+              fields you want to change. Blank fields are left as they are.
+              Primary key fields can't be changed.
+              <br />
+              <strong>To delete:</strong> delete in the reverse order (routes,
+              then the service, then the stops).
+            </div>
+
+            <!-- BUS STOP -->
+            <fieldset>
+              <legend>Bus Stop</legend>
+
+              <p><strong>Primary key:</strong> Stop code</p>
+
+              <div class="field-grid crud-fields">
+                <label for="stop_bus_stop_code">
+                  Stop code
+                  <input id="stop_bus_stop_code" placeholder="e.g. TEST01" />
+                </label>
+
+                <label for="stop_road_name">
+                  Road name
+                  <input id="stop_road_name" placeholder="e.g. Victoria St" />
+                </label>
+
+                <label for="stop_description">
+                  Description
+                  <input
+                    id="stop_description"
+                    placeholder="e.g. Bugis Stn Exit B"
+                  />
+                </label>
+
+                <label for="stop_latitude">
+                  Latitude
+                  <input id="stop_latitude" placeholder="e.g. 1.300757" />
+                </label>
+
+                <label for="stop_longitude">
+                  Longitude
+                  <input id="stop_longitude" placeholder="e.g. 103.856110" />
+                </label>
+              </div>
+
+              <div class="card-actions row">
+                <button
+                  class="btn-primary"
+                  type="button"
+                  onclick="busCrud('stop', 'POST')"
+                >
+                  Create
+                </button>
+                <button type="button" onclick="busCrud('stop', 'GET')">
+                  Read
+                </button>
+                <button type="button" onclick="busCrud('stop', 'PUT')">
+                  Update
+                </button>
+                <button
+                  class="btn-danger"
+                  type="button"
+                  onclick="busCrud('stop', 'DELETE')"
+                >
+                  Delete
+                </button>
+                <button type="button" onclick="listCreated('stop')">
+                  View created records
+                </button>
+                <button type="button" onclick="call('/api/bus/stops')">
+                  View all stops
+                </button>
+              </div>
+            </fieldset>
+
+            <!-- BUS SERVICE -->
+            <fieldset>
+              <legend>Bus service</legend>
+
+              <p><strong>Primary key:</strong> Service number + Direction</p>
+
+              <div class="field-grid crud-fields">
+                <label for="service_service_no">
+                  Service number
+                  <input id="service_service_no" placeholder="e.g. SER39B" />
+                </label>
+
+                <label for="service_direction">
+                  Direction
+                  <input id="service_direction" placeholder="1 or 2" />
+                </label>
+
+                <label for="service_operator">
+                  Operator
+                  <input id="service_operator" placeholder="e.g. SMRT" />
+                </label>
+
+                <label for="service_category">
+                  Category
+                  <input id="service_category" placeholder="e.g. TRUNK" />
+                </label>
+
+                <label for="service_origin_code">
+                  Origin stop code
+                  <input id="service_origin_code" placeholder="e.g. 22009" />
+                </label>
+
+                <label for="service_destination_code">
+                  Destination stop code
+                  <input
+                    id="service_destination_code"
+                    placeholder="e.g. 25009"
+                  />
+                </label>
+
+                <label for="service_am_peak_freq">
+                  AM peak frequency
+                  <input
+                    id="service_am_peak_freq"
+                    placeholder="e.g. 07-08 (optional)"
+                  />
+                </label>
+
+                <label for="service_am_offpeak_freq">
+                  AM off-peak frequency
+                  <input
+                    id="service_am_offpeak_freq"
+                    placeholder="e.g. 09-19 (optional)"
+                  />
+                </label>
+
+                <label for="service_pm_peak_freq">
+                  PM peak frequency
+                  <input
+                    id="service_pm_peak_freq"
+                    placeholder="e.g. 10-15 (optional)"
+                  />
+                </label>
+
+                <label for="service_pm_offpeak_freq">
+                  PM off-peak frequency
+                  <input
+                    id="service_pm_offpeak_freq"
+                    placeholder="e.g. 09-19 (optional)"
+                  />
+                </label>
+              </div>
+
+              <div class="card-actions row">
+                <button
+                  class="btn-primary"
+                  type="button"
+                  onclick="busCrud('service', 'POST')"
+                >
+                  Create
+                </button>
+                <button type="button" onclick="busCrud('service', 'GET')">
+                  Read
+                </button>
+                <button type="button" onclick="busCrud('service', 'PUT')">
+                  Update
+                </button>
+                <button
+                  class="btn-danger"
+                  type="button"
+                  onclick="busCrud('service', 'DELETE')"
+                >
+                  Delete
+                </button>
+                <button type="button" onclick="listCreated('service')">
+                  View created records
+                </button>
+                <button type="button" onclick="call('/api/bus/services')">
+                  View all services
+                </button>
+              </div>
+            </fieldset>
+
+            <!-- BUS ROUTE -->
+            <fieldset>
+              <legend>Bus Route</legend>
+
+              <p>
+                <strong>Primary key:</strong> Service number + Direction + Stop
+                sequence
+              </p>
+
+              <div class="field-grid crud-fields">
+                <label for="route_service_no">
+                  Service number
+                  <input id="route_service_no" placeholder="e.g. SER39B" />
+                </label>
+
+                <label for="route_direction">
+                  Direction
+                  <input id="route_direction" placeholder="1 or 2" />
+                </label>
+
+                <label for="route_stop_seq">
+                  Stop sequence
+                  <input id="route_stop_seq" placeholder="e.g. 7" />
+                </label>
+
+                <label for="route_bus_stop_code">
+                  Stop code
+                  <input id="route_bus_stop_code" placeholder="e.g. 85089" />
+                </label>
+
+                <label for="route_distance">
+                  Distance
+                  <input id="route_distance" placeholder="e.g. 3.5" />
+                </label>
+
+                <label for="route_wd_first_bus">
+                  Weekday first bus
+                  <input
+                    id="route_wd_first_bus"
+                    placeholder="HHMM, e.g. 0510 (optional)"
+                  />
+                </label>
+
+                <label for="route_wd_last_bus">
+                  Weekday last bus
+                  <input
+                    id="route_wd_last_bus"
+                    placeholder="HHMM, e.g. 2309 (optional)"
+                  />
+                </label>
+
+                <label for="route_sat_first_bus">
+                  Saturday first bus
+                  <input
+                    id="route_sat_first_bus"
+                    placeholder="HHMM, e.g. 0509 (optional)"
+                  />
+                </label>
+
+                <label for="route_sat_last_bus">
+                  Saturday last bus
+                  <input
+                    id="route_sat_last_bus"
+                    placeholder="HHMM, e.g. 2309 (optional)"
+                  />
+                </label>
+
+                <label for="route_sun_first_bus">
+                  Sunday first bus
+                  <input
+                    id="route_sun_first_bus"
+                    placeholder="HHMM, e.g. 0509 (optional)"
+                  />
+                </label>
+
+                <label for="route_sun_last_bus">
+                  Sunday last bus
+                  <input
+                    id="route_sun_last_bus"
+                    placeholder="HHMM, e.g. 2309 (optional)"
+                  />
+                </label>
+              </div>
+
+              <div class="card-actions row">
+                <button
+                  class="btn-primary"
+                  type="button"
+                  onclick="busCrud('route', 'POST')"
+                >
+                  Create
+                </button>
+                <button type="button" onclick="busCrud('route', 'GET')">
+                  Read
+                </button>
+                <button type="button" onclick="busCrud('route', 'PUT')">
+                  Update
+                </button>
+                <button
+                  class="btn-danger"
+                  type="button"
+                  onclick="busCrud('route', 'DELETE')"
+                >
+                  Delete
+                </button>
+                <button type="button" onclick="listCreated('route')">
+                  View created records
+                </button>
+                <button type="button" onclick="call('/api/bus/routes')">
+                  View all routes
+                </button>
+              </div>
+            </fieldset>
+          </details>
+        </div>
+      </section>
+
+      <!-- SHARED RESULTS -->
+      <section class="response-panel" aria-labelledby="response-heading">
+        <div class="response-heading">
+          <h2 id="response-heading">API response</h2>
+          <p>Request status, returned records, and raw response data.</p>
+        </div>
+
+        <div id="status" role="status" aria-live="polite"></div>
+
+        <div id="line-visual"></div>
+        <div id="route-visual"></div>
+        <div id="neighbour-visual"></div>
+        <div id="station-visual"></div>
+
+        <div id="arrival-visual"></div>
+
+        <div id="table" class="response-table"></div>
+
+        <details class="raw-response" open>
+          <summary>Raw response</summary>
+          <pre id="out">Click a button to call the API.</pre>
+        </details>
+      </section>
+    </main>
+
+    <!-- Load order matters: common.js defines the helpers the others use. -->
+    <script src="../static/js/common.js"></script>
+    <script src="../static/js/train.js"></script>
+    <script src="../static/js/bus.js"></script>
+    <script src="../static/js/dashboard.js"></script>
+  </body>
+</html>
